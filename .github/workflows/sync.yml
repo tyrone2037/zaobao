@@ -1,0 +1,67 @@
+name: 同步早报并发布
+
+on:
+  schedule:
+    # 每 20 分钟检查一次 Gitee 是否有新内容
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出本仓库
+        uses: actions/checkout@v4
+
+      - name: 从 Gitee 拉取最新早报
+        run: |
+          set -e
+          rm -rf src site
+          git clone --depth 1 https://gitee.com/stl203/zaobao.git src
+          mkdir -p site
+          cp src/index.html site/index.html
+          if [ -d src/imgs ]; then cp -r src/imgs site/imgs; fi
+          echo "--- 站点文件 ---"
+          ls -la site
+
+      - name: 打包为 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: 记录同步日期（保持定时任务活跃）
+        run: |
+          set -e
+          D=$(date -u '+%Y-%m-%d')
+          if [ -f last-sync.txt ] && [ "$(cat last-sync.txt)" = "$D" ]; then
+            echo "今天已记录，跳过"
+            exit 0
+          fi
+          echo "$D" > last-sync.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add last-sync.txt
+          git commit -m "同步记录 $D"
+          git push
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
