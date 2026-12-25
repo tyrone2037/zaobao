@@ -1,14 +1,14 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的看板</title><style>*{box-sizing:border-box}html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:-apple-system,'PingFang SC',sans-serif;background:#f2f2f7;color:#000;font-size:13px;line-height:1.45}
 @media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card,.chat{background:#1c1c1e!important}.sub{color:#98989f!important}.row{border-color:#38383a!important}input{background:#2c2c2e;color:#fff;border-color:#444}}
-.wrap{width:100%;max-width:430px;margin:0 auto;padding:10px 10px 24px}img,svg{max-width:100%}h1{font-size:20px;margin:4px 0 2px}
+.wrap{width:100%;max-width:100%;margin:0;padding:10px 10px 24px}img,svg{max-width:100%}h1{font-size:20px;margin:4px 0 2px}
 .sub{color:#8e8e93;font-size:12px;margin-bottom:8px}.card{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px}
 h2{font-size:12px;color:#8e8e93;margin:0 0 6px;font-weight:600}
 .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:.5px solid #e5e5ea}.row:last-child{border:0}
 .row span:last-child{text-align:right;color:#3a3a3c}@media(prefers-color-scheme:dark){.row span:last-child{color:#d1d1d6}}
 .item{padding:5px 0;border-bottom:.5px solid #e5e5ea}.item:last-child{border:0}
-a{color:#007aff;text-decoration:none}.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+a{color:#007aff;text-decoration:none}.nav{width:100%;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .nav a{background:#fff;border-radius:99px;padding:4px 10px;font-size:12px}@media(prefers-color-scheme:dark){.nav a{background:#1c1c1e}}
-.chat{position:sticky;top:0;z-index:9;background:#fff;border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.chat{width:100%;position:sticky;top:0;z-index:9;background:#fff;border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .chat .line{display:flex;gap:6px}.chat input{flex:1;min-width:0;font-size:13px;padding:7px 9px;border-radius:9px;border:1px solid #d2d2d7}
 .chat input.pw{flex:0 0 76px}.chat button{background:#007aff;color:#fff;border:0;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer}
 #msg{font-size:12px;color:#34c759;margin-top:4px;min-height:14px}
@@ -32,20 +32,20 @@ a .card h2{color:#007aff;font-size:15px}
 @media(prefers-color-scheme:dark){.chat{background:rgba(28,28,30,.72);border-color:rgba(255,255,255,.08)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}.grid>a{min-width:0;display:block}.grid .tile{width:100%;height:100%}
 .tile{background:#fff;border-radius:16px;padding:12px;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;transition:transform .18s;min-width:0}
 .tile:active{transform:scale(.97)}
 .tile .lab{font-size:12px;color:#8e8e93;font-weight:600;margin-bottom:6px}
-.tile .big{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.tile .big{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
 .tile .sub2{font-size:11px;color:#8e8e93;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wide{grid-column:1/-1}
-.ringwrap{display:flex;align-items:center;gap:14px}
+.ringwrap{display:flex;align-items:center;gap:8px;min-width:0}.ringwrap>div{min-width:0}
 .ring{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
 .ring .bg{stroke:#e5e5ea}.ring .fg{stroke:#007aff;stroke-dasharray:251.3;transition:stroke-dashoffset 1s cubic-bezier(.22,1,.36,1)}
-.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px;width:100%}
 .kpi{background:#fff;border-radius:14px;padding:9px 6px;text-align:center;animation:fadeUp .5s both}
-.kpi b{display:block;font-size:21px;letter-spacing:-.02em}.kpi span{font-size:11px;color:#8e8e93}
-.hbar{display:grid;grid-template-columns:64px 1fr 26px;align-items:center;gap:7px;font-size:11px;margin:5px 0}
+.kpi{min-width:0}.kpi b{display:block;font-size:19px;letter-spacing:-.02em}.kpi span{font-size:11px;color:#8e8e93}
+.hbar{display:grid;grid-template-columns:52px minmax(0,1fr) 24px;align-items:center;gap:7px;font-size:11px;margin:5px 0}
 .hbar .tr{height:9px;background:#e5e5ea;border-radius:99px;overflow:hidden}
 .hbar .tr i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.22,1,.36,1)}
 .hbar b{text-align:right;font-weight:600}
@@ -87,7 +87,7 @@ poll();setInterval(poll,15000);
 <div class="kpi"><b>3/8</b><span>已登录</span></div>
 <div class="kpi"><b>20</b><span>定时任务</span></div></div>
 <div class="grid">
-<a href="quota.html"><div class="tile"><div class="lab">本周额度</div><div class="ringwrap"><svg class="ring" width="96" height="96" viewBox="0 0 96 96"><circle class="bg" cx="48" cy="48" r="40"/><circle class="fg" cx="48" cy="48" r="40" stroke-dashoffset="108.1"/></svg>
+<a href="quota.html"><div class="tile"><div class="lab">本周额度</div><div class="ringwrap"><svg class="ring" width="72" height="72" viewBox="0 0 96 96"><circle class="bg" cx="48" cy="48" r="40"/><circle class="fg" cx="48" cy="48" r="40" stroke-dashoffset="108.1"/></svg>
 <div><div class="big">57%</div><div class="sub2">还剩 43%</div><div class="sub2">2026年12月27日 07:43 重置</div></div></div></div></a>
 <a href="logins.html"><div class="tile" style="animation-delay:60ms"><div class="lab">登录状态</div>
 <div class="big">3<small style="font-size:16px;color:#8e8e93">/8</small></div>
