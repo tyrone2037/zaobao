@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的看板</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'PingFang SC',sans-serif;background:#f2f2f7;color:#000}
+@media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card{background:#1c1c1e!important}.sub{color:#98989f!important}.row{border-color:#38383a!important}}
+.wrap{max-width:640px;margin:0 auto;padding:24px 16px 40px}h1{font-size:34px;margin:8px 0 2px}
+.sub{color:#8e8e93;font-size:14px;margin-bottom:20px}.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:16px}
+h2{font-size:15px;color:#8e8e93;margin:0 0 12px;font-weight:600}.big{font-size:44px;font-weight:700}
+.bar{height:8px;background:#e5e5ea;border-radius:4px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:#007aff;border-radius:4px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:.5px solid #e5e5ea;font-size:16px}.row:last-child{border:0}
+.ok{color:#34c759}.bad{color:#ff3b30}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.num{font-size:28px;font-weight:700}
+</style></head><body><div class="wrap"><h1>我的看板</h1><div class="sub" id="t">加载中</div><div id="app"></div></div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){try{const d=await(await fetch('data.json?t='+Date.now())).json();
+document.getElementById('t').textContent='更新于 '+d.updated_at;
+const q=d.quota,s=d.skills;
+document.getElementById('app').innerHTML=
+`<div class="card"><h2>本周免费额度</h2><div class="big">${q.used_percent}%</div>
+<div class="bar"><i style="width:${q.used_percent}%"></i></div>
+<div class="row"><span>还剩</span><b>${q.remaining_percent}%</b></div>
+<div class="row"><span>重置</span><span>${esc(q.reset_at)}</span></div>
+<div class="row"><span>补充额度剩余</span><span>${esc(q.supplement_remaining)}</span></div></div>
+<div class="card"><h2>技能</h2><div class="grid">
+<div><div class="num">${s.total}</div><div class="sub">总数</div></div>
+<div><div class="num">${s.healthy}</div><div class="sub">正常</div></div>
+<div><div class="num">${s.custom}</div><div class="sub">自定义</div></div>
+<div><div class="num">${s.watch}</div><div class="sub">观察</div></div></div></div>
+<div class="card"><h2>登录状态</h2>${d.logins.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="${x.ok?'ok':'bad'}">${esc(x.status)}</span></div>`).join('')}</div>
+<div class="card"><h2>定时任务 ${d.crons.enabled}/${d.crons.total}</h2>${d.crons.list.map(x=>`<div class="row"><span>${esc(x.name)}</span><span class="sub">${esc(x.time)}${x.enabled?'':' · 停用'}</span></div>`).join('')}</div>
+<div class="card"><h2>空间</h2>${d.spaces.map(x=>`<div class="row"><span>${esc(x)}</span></div>`).join('')}</div>`;
+}catch(e){document.getElementById('t').textContent='加载失败，稍后自动重试'}}
+load();setInterval(load,60000);
+</script></body></html>
