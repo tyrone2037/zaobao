@@ -12,9 +12,9 @@ a{color:#007aff;text-decoration:none}.nav{width:100%;display:flex;flex-wrap:wrap
 .chat .line{display:flex;gap:6px}.chat input{flex:1;min-width:0;font-size:13px;padding:7px 9px;border-radius:9px;border:1px solid #d2d2d7}
 .chat input.pw{flex:0 0 76px}.chat button{background:#007aff;color:#fff;border:0;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer}
 #msg{font-size:12px;color:#34c759;margin-top:4px;min-height:14px}
-#replies{margin-top:6px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+#replies{margin-top:6px;height:180px;max-height:180px;flex:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px}
 #replies:empty{display:none}
-.bub{max-width:85%;padding:7px 10px;border-radius:14px;font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;animation:fadeUp .35s both}
+.bub{flex:none;max-width:85%;padding:7px 10px;border-radius:14px;font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;animation:fadeUp .35s both}
 .bub.me{align-self:flex-end;background:#007aff;color:#fff;border-bottom-right-radius:4px}
 .bub.ai{align-self:flex-start;background:#e9e9eb;color:#000;border-bottom-left-radius:4px}
 .bub small{display:block;font-size:10px;opacity:.65;margin-top:2px}
@@ -60,7 +60,7 @@ catch(e){m.textContent='网络不通，稍后再试'}poll()}
 const escH=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function poll(){if(!pwEl.value)return;
 try{const r=await fetch('https://muse-dashboard.tyrone2037.workers.dev/api/data',{headers:{'x-view-password':pwEl.value}});
-if(!r.ok)return;const d=await r.json();const cs=(d.commands||[]).slice(-10);
+if(!r.ok)return;const d=await r.json();const cs=(d.commands||[]).slice(-6);
 document.getElementById('replies').innerHTML=cs.map(x=>
 '<div class="bub me">'+escH(x.text)+'<small>'+escH((x.time||'').slice(5,16).replace('T',' '))+' · '+escH(x.status||'')+'</small></div>'+
 (x.reply?'<div class="bub ai">'+escH(x.reply)+'</div>':'')).join('');
