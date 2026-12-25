@@ -24,6 +24,17 @@ a .card h2{color:#007aff;font-size:15px}
 .chat button{transition:transform .15s ease}.chat button:active{transform:scale(.93)}
 @media(prefers-color-scheme:dark){.chat{background:rgba(28,28,30,.72);border-color:rgba(255,255,255,.08)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{background:#fff;border-radius:16px;padding:12px;animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both;transition:transform .18s}
+.tile:active{transform:scale(.97)}
+.tile .lab{font-size:12px;color:#8e8e93;font-weight:600}
+.tile .big{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.tile .sub2{font-size:12px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:7px;border-radius:99px;background:#e5e5ea;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:#007aff;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.wide{grid-column:1/-1}
+@media(prefers-color-scheme:dark){.tile{background:#1c1c1e}.bar{background:#38383a}}
 </style></head><body><div class="wrap"><div class="chat"><div class="line">
 <input class="pw" id="pw" type="password" placeholder="看板密码">
 <input id="cmd" placeholder="跟 Muse 说…" onkeydown="if(event.key==='Enter')send()">
@@ -38,4 +49,33 @@ headers:{'content-type':'application/json','x-view-password':pwEl.value},body:JS
 if(r.ok){document.getElementById('cmd').value='';m.textContent='已提交，回复看 Cloudflare 看板或聊天'}
 else m.textContent=r.status===401?'密码不对':'发送失败 '+r.status}
 catch(e){m.textContent='网络不通，稍后再试'}}
-</script><div class="nav"><a href="./">首页</a><a href="quota.html">额度统计</a><a href="skills.html">技能管理</a><a href="logins.html">登录状态</a><a href="zaobao.html">未来大事早报</a><a href="xuan-ti.html">AI 选题</a><a href="crons.html">定时任务</a></div><h1>我的看板</h1><div class="sub">快照更新于 2026-12-25 21:00 · 每小时同步</div><a href="quota.html"><div class="card" style="animation-delay:0ms"><div>本周已用 57% · 还剩 43%</div></div></a><a href="skills.html"><div class="card" style="animation-delay:60ms"><div>共 76 · 正常 71 · 观察 5 · 有新版 2</div></div></a><a href="logins.html"><div class="card" style="animation-delay:120ms"><div>已登录 4 · 未登录 2 · 待确认 2</div></div></a><a href="zaobao.html"><div class="card" style="animation-delay:180ms"><div>今天央行开展2000亿元MLF操作，港股美股圣诞休市，俄乌圣诞停火正在进行</div></div></a><a href="xuan-ti.html"><div class="card" style="animation-delay:240ms"><div>最新一批 2026-12-15</div></div></a><a href="crons.html"><div class="card" style="animation-delay:300ms"><div>共 20 · 启用 19 · 停用 1</div></div></a></div></body></html>
+</script><div class="nav"><a href="./">首页</a><a href="quota.html">额度统计</a><a href="skills.html">技能管理</a><a href="logins.html">登录状态</a><a href="zaobao.html">未来大事早报</a><a href="xuan-ti.html">AI 选题</a><a href="crons.html">定时任务</a></div><h1>我的看板</h1><div class="sub">快照更新于 2026-12-25 21:00 · 每小时同步</div><div class="grid">
+<a href="quota.html" class="wide"><div class="tile"><div class="lab">本周额度已用</div>
+<div class="big"><span id="d-quota">57</span><small style="font-size:18px">%</small></div>
+<div class="bar"><i id="d-bar" style="width:57%"></i></div>
+<div class="sub2" id="d-quota-sub">本周已用 57% · 还剩 43%</div></div></a>
+<a href="skills.html"><div class="tile" style="animation-delay:60ms"><div class="lab">技能</div><div class="big" id="d-skills">76</div><div class="sub2">共 76 · 正常 71 · 观察 5 · 有新版 2</div></div></a>
+<a href="logins.html"><div class="tile" style="animation-delay:120ms"><div class="lab">已登录</div><div class="big" id="d-logins">4</div><div class="sub2">已登录 4 · 未登录 2 · 待确认 2</div></div></a>
+<a href="crons.html"><div class="tile" style="animation-delay:180ms"><div class="lab">定时任务</div><div class="big" id="d-crons">20</div><div class="sub2">下一个 <span id="d-next">12-25 12:44 微信桥看门狗自检</span></div></div></a>
+<a href="xuan-ti.html"><div class="tile" style="animation-delay:240ms"><div class="lab">AI 选题</div><div class="big" id="d-xuan">8</div><div class="sub2">最新一批 2026-12-15</div></div></a>
+<a href="zaobao.html" class="wide"><div class="tile" style="animation-delay:300ms"><div class="lab">未来大事早报 · <span id="d-zaobao">2026-12-25</span></div>
+<div class="sub2" style="white-space:normal">今天央行开展2000亿元MLF操作，港股美股圣诞休市，俄乌圣诞停火正在进行</div></div></a>
+</div>
+<script>
+async function refresh(){try{const s=await(await fetch('data.json?t='+Date.now())).json();
+const P=f=>s.pages.find(p=>p.file===f)||{summary:'',sections:[]};
+const N=(t,r)=>{const m=(t||'').match(r);return m?m[1]:'—'};
+const quota=N(P('quota.html').summary,/已用\s*(\d+)%/);
+document.getElementById('d-quota').textContent=quota;
+document.getElementById('d-bar').style.width=(isNaN(quota)?0:quota)+'%';
+document.getElementById('d-quota-sub').textContent=P('quota.html').summary;
+document.getElementById('d-skills').textContent=N(P('skills.html').summary,/共\s*(\d+)/);
+document.getElementById('d-logins').textContent=N(P('logins.html').summary,/已登录\s*(\d+)/);
+document.getElementById('d-crons').textContent=N(P('crons.html').summary,/共\s*(\d+)/);
+const nx=(P('crons.html').sections.find(x=>x.h==='接下来')||{rows:[]}).rows[0];
+if(nx)document.getElementById('d-next').textContent=nx[0]+' '+nx[1];
+document.getElementById('d-xuan').textContent=P('xuan-ti.html').sections.reduce((a,x)=>a+(x.items||[]).length,0);
+document.getElementById('d-zaobao').textContent=(s.updated_at||'').slice(0,10);
+}catch(e){}}
+refresh();setInterval(refresh,60000);
+</script></div></body></html>
