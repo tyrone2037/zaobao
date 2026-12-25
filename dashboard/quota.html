@@ -12,6 +12,13 @@ a{color:#007aff;text-decoration:none}.nav{display:flex;flex-wrap:wrap;gap:6px;ma
 .chat .line{display:flex;gap:6px}.chat input{flex:1;min-width:0;font-size:13px;padding:7px 9px;border-radius:9px;border:1px solid #d2d2d7}
 .chat input.pw{flex:0 0 76px}.chat button{background:#007aff;color:#fff;border:0;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer}
 #msg{font-size:12px;color:#34c759;margin-top:4px;min-height:14px}
+#replies{margin-top:6px;max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+#replies:empty{display:none}
+.bub{max-width:85%;padding:7px 10px;border-radius:14px;font-size:13px;line-height:1.4;white-space:pre-wrap;word-break:break-word;animation:fadeUp .35s both}
+.bub.me{align-self:flex-end;background:#007aff;color:#fff;border-bottom-right-radius:4px}
+.bub.ai{align-self:flex-start;background:#e9e9eb;color:#000;border-bottom-left-radius:4px}
+.bub small{display:block;font-size:10px;opacity:.65;margin-top:2px}
+@media(prefers-color-scheme:dark){.bub.ai{background:#2c2c2e;color:#fff}}
 body{background:#f2f2f7}.wrap{animation:fadeUp .45s cubic-bezier(.22,1,.36,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:10px 2px 2px}
@@ -39,7 +46,7 @@ details[open] summary:after{transform:rotate(90deg)}
 </style></head><body><div class="wrap"><div class="chat"><div class="line">
 <input class="pw" id="pw" type="password" placeholder="看板密码">
 <input id="cmd" placeholder="跟 Muse 说…" onkeydown="if(event.key==='Enter')send()">
-<button onclick="send()">发送</button></div><div id="msg">密码就是看板密码，填一次存本机，下次不用再填</div></div>
+<button onclick="send()">发送</button></div><div id="msg">密码就是看板密码，填一次存本机，下次不用再填</div><div id="replies"></div></div>
 <script>
 const pwEl=document.getElementById('pw');pwEl.value=localStorage.getItem('dash_pw')||'';
 async function send(){const t=document.getElementById('cmd').value.trim(),m=document.getElementById('msg');
@@ -49,5 +56,14 @@ try{const r=await fetch('https://muse-dashboard.tyrone2037.workers.dev/api/comma
 headers:{'content-type':'application/json','x-view-password':pwEl.value},body:JSON.stringify({text:t})});
 if(r.ok){document.getElementById('cmd').value='';m.textContent='已提交，回复看 Cloudflare 看板或聊天'}
 else m.textContent=r.status===401?'密码不对':'发送失败 '+r.status}
-catch(e){m.textContent='网络不通，稍后再试'}}
+catch(e){m.textContent='网络不通，稍后再试'}poll()}
+const escH=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function poll(){if(!pwEl.value)return;
+try{const r=await fetch('https://muse-dashboard.tyrone2037.workers.dev/api/data',{headers:{'x-view-password':pwEl.value}});
+if(!r.ok)return;const d=await r.json();const cs=(d.commands||[]).slice(-10);
+document.getElementById('replies').innerHTML=cs.map(x=>
+'<div class="bub me">'+escH(x.text)+'<small>'+escH((x.time||'').slice(5,16).replace('T',' '))+' · '+escH(x.status||'')+'</small></div>'+
+(x.reply?'<div class="bub ai">'+escH(x.reply)+'</div>':'')).join('');
+const box=document.getElementById('replies');box.scrollTop=box.scrollHeight}catch(e){}}
+poll();setInterval(poll,15000);
 </script><div class="nav"><a href="./">首页</a><a href="quota.html">额度统计</a><a href="skills.html">技能管理</a><a href="logins.html">登录状态</a><a href="zaobao.html">未来大事早报</a><a href="xuan-ti.html">AI 选题</a><a href="crons.html">定时任务</a></div><h1>额度统计</h1><div class="sub">快照更新于 2026-12-25 21:00 · 每小时同步</div><div class="card"><h2>本周免费额度</h2><div class="big">57%</div><div class="bar"><i style="width:57%"></i></div><div class="row"><span>还剩</span><span>43%</span></div><div class="row"><span>重置</span><span>2026年12月27日 07:43</span></div><div class="row"><span>补充剩余</span><span>约9.9亿词元</span></div><p><button class="btn" onclick="location.reload()">立即刷新</button></p></div><div class="card"><h2>每天记录</h2><div class="row"><span>12-23</span><span>20%</span></div><div class="row"><span>12-24</span><span>38%</span></div><div class="row"><span>12-25</span><span>50% → 55%</span></div></div></div></body></html>
